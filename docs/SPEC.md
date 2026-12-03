@@ -115,6 +115,8 @@ The thread JSON uses the Docs format (its `Thread` / `Comment` types, so `core/m
 ---
 commented-pdf: "[[Papers/Smith 2021.pdf]]"
 commented-pdf-fingerprint: "a1b2c3…"
+tags:
+  - pdf-comments
 ---
 (generated digest, see below)
 

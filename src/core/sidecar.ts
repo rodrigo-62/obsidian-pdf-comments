@@ -3,6 +3,8 @@
 //   ---
 //   commented-pdf: "[[Papers/Smith 2021.pdf]]"
 //   commented-pdf-fingerprint: "a1b2…"
+//   tags:
+//     - pdf-comments
 //   (other properties you add are kept)
 //   ---
 //   (generated digest, digest.ts)
@@ -24,6 +26,8 @@ export const BLOCK_CLOSE = '-->';
 /** Specific names, so they can't be confused with other notes' properties (DECISIONS F1.6). */
 export const PDF_KEY = 'commented-pdf';
 export const FINGERPRINT_KEY = 'commented-pdf-fingerprint';
+/** Groups the comment notes, e.g. to filter them out of the graph view (DECISIONS H2.2). */
+export const NOTE_TAG = 'pdf-comments';
 /** Names of builds before 0.2: still read (in notes with the data block), replaced on the next write. */
 export const LEGACY_PDF_KEY = 'pdf';
 export const LEGACY_FINGERPRINT_KEY = 'pdf-fingerprint';
@@ -244,13 +248,15 @@ export interface SidecarWrite {
 
 /**
  * The full text of a comment note. Properties other than ours (and their pre-0.2 names) in
- * `existing` are kept as they are; the body is replaced by the digest and the block.
+ * `existing` are kept as they are (NOTE_TAG is only added when there is no `tags` property);
+ * the body is replaced by the digest and the block.
  */
 export function buildSidecar(existing: string | null, w: SidecarWrite): string {
 	const fm = existing ? readFrontmatter(existing) : null;
 	const keep = (fm?.lines ?? []).filter((l, i, all) => !ownKeyLine(l) && !continuesOwnKey(all, i));
 	const own = [`${PDF_KEY}: ${JSON.stringify(pdfLinkValue(w.pdfPath))}`];
 	if (w.fingerprint) own.push(`${FINGERPRINT_KEY}: ${JSON.stringify(w.fingerprint)}`);
+	if (!keep.some((l) => /^tags[ \t]*:/i.test(l))) own.push('tags:', `  - ${NOTE_TAG}`);
 	const props = ['---', ...own, ...keep, '---'].join('\n');
 	const digest = w.digest.trim();
 	return `${props}\n${digest ? digest + '\n\n' : ''}${BLOCK_OPEN}\n${serializeThreadJson(w.threads)}\n${BLOCK_CLOSE}\n`;

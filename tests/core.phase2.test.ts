@@ -393,6 +393,16 @@ describe('sidecar', () => {
 		expect(serializeThreadJson({})).toBe('{}');
 	});
 
+	it('tags the note, unless it has a tags property', () => {
+		const w = { pdfPath: 'A.pdf', fingerprint: null, threads: {}, digest: 'D' };
+		const head = '---\ncommented-pdf: "[[A.pdf]]"\n';
+		const created = buildSidecar(null, w);
+		expect(created.startsWith(head + 'tags:\n  - pdf-comments\n---\n')).toBe(true);
+		expect(buildSidecar(created, w)).toBe(created);
+		expect(buildSidecar(head + '---\n', w)).toBe(created); // a note from before the tag
+		expect(buildSidecar(head + 'tags: []\n---\n', w).startsWith(head + 'tags: []\n---\n')).toBe(true);
+	});
+
 	it('keeps other properties and replaces its own, body regenerated', () => {
 		const existing = ['---', 'tags: [reading]', 'commented-pdf: "[[Old/Name.pdf]]"', 'aliases:', '  - Smith', 'commented-pdf-fingerprint: "old"', '---', 'my edits', '', '<!--pdf-comments:threads', '{}', '-->', ''].join('\n');
 		const out = buildSidecar(existing, { pdfPath: 'New/Name.pdf', fingerprint: null, threads: {}, digest: 'DIGEST' });

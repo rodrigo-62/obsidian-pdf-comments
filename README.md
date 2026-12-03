@@ -54,6 +54,8 @@ The PDF is never changed. Each commented PDF gets one note in a folder (default 
 ---
 commented-pdf: "[[Papers/Smith 2021.pdf]]"
 commented-pdf-fingerprint: "5b40c03b5abba8ab"
+tags:
+  - pdf-comments
 ---
 > Generated from the comments on [[Papers/Smith 2021.pdf]]. …
 
@@ -71,6 +73,7 @@ commented-pdf-fingerprint: "5b40c03b5abba8ab"
 ```
 
 - The readable part is regenerated from the data on every change (edits to it are overwritten; edit the comments in the PDF view). Properties you add (tags, …) are kept.
+- The note gets the tag `pdf-comments`; to hide these notes in the graph view, put `-tag:#pdf-comments` in its search filter.
 - The note is tied to its PDF by the `commented-pdf` link, so it survives renames and moves; renaming the PDF also renames its note.
 - A note only counts as a comment note if it has the data block: your own notes are never read or changed.
 - Comments are anchored to their text. If you replace the PDF with a new version, they are found again by their text; ones that can't be found are kept under "Detached comments".
